@@ -3,7 +3,6 @@
 const authService = require('../services/authService');
 
 // POST /api/auth/register
-// Errors thrown in the service go to the error handler automatically (Express 5).
 const register = async (req, res) => {
     const { user, token } = await authService.register(req.body || {});
     res.status(201).json({ user, token });
@@ -15,4 +14,9 @@ const login = async (req, res) => {
     res.json({ user, token });
 };
 
-module.exports = { register, login };
+// GET /api/auth/me: returns the logged-in user (set by protect)
+const getMe = async (req, res) => {
+    res.json({ user: req.user });
+};
+
+module.exports = { register, login, getMe };
