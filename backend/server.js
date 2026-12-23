@@ -11,6 +11,9 @@ const express = require('express');   // web server framework
 const cors = require('cors');         // lets the React app call this API
 const mongoose = require('mongoose'); // talks to MongoDB Atlas
 
+const authRoutes = require('./routes/authRoutes');
+const errorHandler = require('./middleware/errorHandler');
+
 // 3. Create the Express app. All routes and middleware attach to it.
 const app = express();
 
@@ -38,9 +41,11 @@ app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });
 });
 
-// Later we will add our real routes here, for example:
-// app.use('/api/auth', authRoutes);
-// app.use('/api/items', itemRoutes);
+// Auth routes: /api/auth/register and /api/auth/login
+app.use('/api/auth', authRoutes);
+
+// The error handler must come AFTER all routes.
+app.use(errorHandler);
 
 // ------------------------------------------------------------
 // 6. Connect to MongoDB, THEN start the server
