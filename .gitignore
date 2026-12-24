@@ -1,4 +1,2 @@
 node_modules
-.env
-frontend/package-lock.json
-frontend/package.json
+**/.env
