@@ -13,6 +13,8 @@ const mongoose = require('mongoose'); // talks to MongoDB Atlas
 
 const authRoutes = require('./routes/authRoutes');
 const errorHandler = require('./middleware/errorHandler');
+const categoryRoutes = require('./routes/categoryRoutes');
+
 
 // 3. Create the Express app. All routes and middleware attach to it.
 const app = express();
@@ -43,6 +45,9 @@ app.get('/api/health', (req, res) => {
 
 // Auth routes: /api/auth/register and /api/auth/login
 app.use('/api/auth', authRoutes);
+app.use('/api/categories', categoryRoutes);
+
+
 
 // The error handler must come AFTER all routes.
 app.use(errorHandler);
