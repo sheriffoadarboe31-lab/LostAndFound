@@ -25,7 +25,9 @@ export default function AuthPage({ isRegister }) {
         navigate('/login')
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Something went wrong')
+      console.log(err.response?.status, err.response?.data, err.message)
+const data = err.response?.data
+setError(data?.message || data?.error || `${err.response?.status || ''} ${err.message}`)
     } finally {
       setLoading(false)
     }
