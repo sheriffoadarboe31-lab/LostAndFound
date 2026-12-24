@@ -28,8 +28,8 @@ const PORT = process.env.PORT || 5000;
 // ------------------------------------------------------------
 
 // Allow requests only from our React app (set in .env as CLIENT_URL).
-app.use(cors({ origin: process.env.CLIENT_URL }));
 
+app.use(cors({ origin: (process.env.CLIENT_URL || '').split(',') }));
 // Turn the JSON the frontend sends into a JavaScript object (req.body).
 // Without this line, req.body is undefined and register/login fail.
 app.use(express.json());
