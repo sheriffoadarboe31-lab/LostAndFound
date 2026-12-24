@@ -16,7 +16,7 @@ const errorHandler = require('./middleware/errorHandler');
 const categoryRoutes = require('./routes/categoryRoutes');
 
 const itemRoutes = require('./routes/itemRoutes');
-
+const claimRoutes = require('./routes/claimRoutes');
 // 3. Create the Express app. All routes and middleware attach to it.
 const app = express();
 
@@ -48,7 +48,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/items', itemRoutes);
-
+app.use('/api/claims', claimRoutes);
 
 
 // The error handler must come AFTER all routes.
