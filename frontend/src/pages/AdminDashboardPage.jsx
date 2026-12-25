@@ -1,3 +1,5 @@
+
+import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { getStats } from '../services/statsService'
 
@@ -38,7 +40,17 @@ export default function AdminDashboardPage() {
 
     return (
         <div className="mx-auto max-w-5xl p-4">
-            <h1 className="mb-4 text-2xl font-bold">Admin Dashboard</h1>
+            <h1 className="mb-2 text-2xl font-bold">Admin Dashboard</h1>
+
+            <div className="mb-4 flex gap-3">
+                <Link to="/admin/claims" className="rounded bg-blue-600 px-4 py-2 text-sm text-white">
+                    Review Claims
+                </Link>
+                <Link to="/admin/categories" className="rounded bg-gray-700 px-4 py-2 text-sm text-white">
+                    Manage Categories
+                </Link>
+            </div>
+
 
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
                 <Card label="Total items" value={stats.totalItems} />

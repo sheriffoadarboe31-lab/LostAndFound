@@ -1,3 +1,5 @@
+
+import AdminClaimsPage from './pages/AdminClaimsPage'
 import { Routes, Route } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
 import Navbar from './components/Navbar'
@@ -26,6 +28,7 @@ export default function App() {
 
         <Route element={<ProtectedRoute role="admin" />}>
           <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route path="/admin/claims" element={<AdminClaimsPage />} />
         </Route>
       </Routes>
     </>
