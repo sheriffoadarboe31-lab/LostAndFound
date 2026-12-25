@@ -4,6 +4,7 @@ import Navbar from './components/Navbar'
 import AuthPage from './pages/AuthPage'
 import ItemsPage from './pages/ItemsPage'
 import PostItemPage from './pages/PostItemPage'
+import AdminDashboardPage from './pages/AdminDashboardPage'
 
 const Page = ({ title }) => <h1 className="p-6 text-2xl font-bold">{title}</h1>
 
@@ -23,7 +24,7 @@ export default function App() {
         </Route>
 
         <Route element={<ProtectedRoute role="admin" />}>
-          <Route path="/admin" element={<Page title="Dashboard" />} />
+          <Route path="/admin" element={<AdminDashboardPage />} />
         </Route>
       </Routes>
     </>
