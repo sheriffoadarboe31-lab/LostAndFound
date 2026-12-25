@@ -5,6 +5,8 @@
 // 1. Load the variables from the .env file (PORT, MONGO_URI, ...).
 //    This must run FIRST, before any code reads process.env.
 require('dotenv').config();
+const dns = require('dns');
+dns.setServers(['8.8.8.8', '1.1.1.1']); // use Google and Cloudflare DNS
 
 // 2. Import the packages we installed with npm.
 const express = require('express');   // web server framework
