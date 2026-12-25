@@ -9,6 +9,7 @@ export default function Navbar() {
       <Link to="/" className="mr-auto text-lg font-bold">Lost &amp; Found</Link>
       {user ? (
         <>
+          <Link to="/post">Post Item</Link>
           <Link to="/my-posts">My Posts</Link>
           <Link to="/my-claims">My Claims</Link>
           {user.role === 'admin' && <Link to="/admin">Dashboard</Link>}
