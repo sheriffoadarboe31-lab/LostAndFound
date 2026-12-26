@@ -9,6 +9,7 @@ import ItemsPage from './pages/ItemsPage'
 import PostItemPage from './pages/PostItemPage'
 import AdminDashboardPage from './pages/AdminDashboardPage'
 import MyClaimsPage from './pages/MyClaimsPage'
+import ItemDetailsPage from './pages/ItemDetailsPage'
 
 const Page = ({ title }) => <h1 className="p-6 text-2xl font-bold">{title}</h1>
 
@@ -22,6 +23,7 @@ export default function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<ItemsPage />} />
+          <Route path="/items/:id" element={<ItemDetailsPage />} />
           <Route path="/post" element={<PostItemPage />} />
           <Route path="/my-posts" element={<Page title="My Posts" />} />
           <Route path="/my-claims" element={<MyClaimsPage />} />
