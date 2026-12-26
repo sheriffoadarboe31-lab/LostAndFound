@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { createItem, getCategories } from '../services/itemService'
+import { useNavigate, useParams } from 'react-router-dom'
+import { createItem, updateItem, getItem, getCategories } from '../services/itemService'
 
 const empty = { title: '', description: '', type: 'found', category: '', location: '', date: '', imageUrl: '' }
 
@@ -10,6 +10,20 @@ export default function PostItemPage() {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const navigate = useNavigate()
+  const { id } = useParams()
+
+  useEffect(() => {
+    if (!id) return
+    getItem(id)
+      .then((data) => {
+        const item = data.item || data.data || data
+        setForm(Object.fromEntries(Object.keys(empty).map((k) => [k,
+          k === 'category' ? item.category?._id || item.category || ''
+          : k === 'date' ? item.date?.slice(0, 10) || ''
+          : item[k] || ''])))
+      })
+      .catch((err) => setError(err.response?.data?.message || err.message))
+  }, [id])
 
   useEffect(() => {
     getCategories()
@@ -28,8 +42,9 @@ export default function PostItemPage() {
     setError('')
     setSaving(true)
     try {
-      await createItem({ ...form, date: form.date || undefined })
-      alert('Item posted')
+      const data = { ...form, date: form.date || undefined }
+      await (id ? updateItem(id, data) : createItem(data))
+      alert('Item saved')
       navigate('/')
     } catch (err) {
       setError(err.response?.data?.message || err.message)
@@ -40,7 +55,7 @@ export default function PostItemPage() {
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto max-w-md space-y-3 p-4">
-      <h1 className="text-2xl font-bold">Post an item</h1>
+      <h1 className="text-2xl font-bold">{id ? 'Edit item' : 'Post an item'}</h1>
       {error && <p className="rounded bg-red-100 p-2 text-red-700">{error}</p>}
       <input {...bind('title')} placeholder="Title" maxLength={100} required />
       <textarea {...bind('description')} placeholder="Description" required />
@@ -58,7 +73,7 @@ export default function PostItemPage() {
       <input {...bind('date')} type="date" />
       <input {...bind('imageUrl')} type="url" placeholder="Photo link (optional)" />
       <button disabled={saving} className="w-full rounded bg-blue-600 p-2 text-white disabled:opacity-50">
-        {saving ? 'Posting...' : 'Post item'}
+        {saving ? 'Saving...' : 'Save item'}
       </button>
     </form>
   )

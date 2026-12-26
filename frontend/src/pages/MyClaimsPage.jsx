@@ -1,67 +1,64 @@
 import { useEffect, useState } from 'react'
-import { getClaims, deleteClaim } from '../services/claimService'
-
-// Colour for each claim status
-const badge = {
-    pending: 'bg-yellow-100 text-yellow-800',
-    approved: 'bg-green-100 text-green-800',
-    rejected: 'bg-red-100 text-red-800',
-}
+import { getClaims, deleteClaim, reviewClaim } from '../services/claimService'
+import { useAuth } from '../context/AuthContext'
 
 export default function MyClaimsPage() {
-    const [claims, setClaims] = useState([])
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState('')
+  const { user } = useAuth()
+  const [claims, setClaims] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const showError = (err) => setError(err.response?.data?.message || err.message)
 
-    // Load this student's claims when the page opens
-    useEffect(() => {
-        getClaims()
-            .then(setClaims)
-            .catch((err) => setError(err.response?.data?.message || 'Could not load your claims'))
-            .finally(() => setLoading(false))
-    }, [])
+  useEffect(() => {
+    getClaims()
+      .then((data) => setClaims(data.claims || data.data || data))
+      .catch(showError)
+      .finally(() => setLoading(false))
+  }, [])
 
-    // Remove a claim, then take it out of the list on screen
-    const handleDelete = async (id) => {
-        if (!window.confirm('Delete this claim?')) return
-        try {
-            await deleteClaim(id)
-            setClaims((list) => list.filter((c) => c._id !== id))
-        } catch (err) {
-            setError(err.response?.data?.message || 'Could not delete the claim')
-        }
+  const withdraw = async (id) => {
+    if (!window.confirm('Withdraw this claim?')) return
+    try {
+      await deleteClaim(id)
+      setClaims((list) => list.filter((c) => c._id !== id))
+    } catch (err) {
+      showError(err)
     }
+  }
 
-    if (loading) {
-        return (
-            <div className="flex justify-center p-10">
-                <div className="h-10 w-10 animate-spin rounded-full border-4 border-green-600 border-t-transparent" />
+  const review = async (id, status) => {
+    try {
+      await reviewClaim(id, status)
+      const data = await getClaims()
+      setClaims(data.claims || data.data || data)
+    } catch (err) {
+      showError(err)
+    }
+  }
+
+  return (
+    <main className="mx-auto max-w-2xl space-y-3 p-4">
+      <h1 className="text-2xl font-bold">{user.role === 'admin' ? 'All claims' : 'My claims'}</h1>
+      {error && <p className="rounded bg-red-100 p-2 text-red-700">{error}</p>}
+      {loading && <p>Loading...</p>}
+      {!loading && !error && claims.length === 0 && <p>No claims yet.</p>}
+      {Array.isArray(claims) && claims.map((c) => (
+        <article key={c._id} className="rounded border p-4">
+          <h2 className="font-bold">{c.item?.title || 'Item removed'}</h2>
+          <p>{c.message}</p>
+          <p className="text-sm text-gray-600">Status: {c.status}</p>
+          {user.role === 'admin' && <p className="text-sm">By {c.claimant?.name} ({c.claimant?.email}) · {c.proof}</p>}
+          {user.role === 'admin' && c.status === 'pending' && (
+            <div className="mt-2 flex gap-4">
+              <button onClick={() => review(c._id, 'approved')} className="text-green-700">Approve</button>
+              <button onClick={() => review(c._id, 'rejected')} className="text-red-600">Reject</button>
             </div>
-        )
-    }
-
-    return (
-        <div className="mx-auto max-w-3xl p-4">
-            <h1 className="mb-4 text-2xl font-bold">My Claims</h1>
-
-            {error && <div className="mb-3 rounded bg-red-100 p-3 text-red-700">{error}</div>}
-            {claims.length === 0 && !error && <p className="text-gray-500">You have not made any claims yet.</p>}
-
-            {claims.map((c) => (
-                <div key={c._id} className="mb-3 rounded-xl bg-white p-4 shadow">
-                    <div className="flex items-center justify-between">
-                        <h2 className="font-semibold">{c.item?.title || 'Item'}</h2>
-                        <span className={`rounded px-2 py-1 text-xs font-medium ${badge[c.status]}`}>{c.status}</span>
-                    </div>
-                    <p className="mt-2 text-sm text-gray-700">{c.message}</p>
-                    {c.proof && <p className="mt-1 text-sm text-gray-500">Proof: {c.proof}</p>}
-                    {c.status === 'pending' && (
-                        <button onClick={() => handleDelete(c._id)} className="mt-3 text-sm text-red-600 hover:underline">
-                            Delete claim
-                        </button>
-                    )}
-                </div>
-            ))}
-        </div>
-    )
+          )}
+          {user.role !== 'admin' && c.status === 'pending' && (
+            <button onClick={() => withdraw(c._id)} className="mt-2 text-red-600">Withdraw</button>
+          )}
+        </article>
+      ))}
+    </main>
+  )
 }
