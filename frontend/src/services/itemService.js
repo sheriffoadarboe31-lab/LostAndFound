@@ -9,3 +9,5 @@ export const deleteItem = (id) => api.delete(`/items/${id}`).then((r) => r.data)
 export const saveCategory = (data, id) => (id ? api.put(`/categories/${id}`, data) : api.post('/categories', data))
 export const deleteCategory = (id) => api.delete(`/categories/${id}`)
 export const getStats = () => api.get('/stats').then((r) => r.data)
+
+export const getCategory = (id) => api.get(`/categories/${id}`).then((r) => r.data)

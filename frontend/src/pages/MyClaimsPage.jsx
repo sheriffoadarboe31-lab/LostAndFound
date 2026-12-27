@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getClaims, deleteClaim, reviewClaim } from '../services/claimService'
+import { getClaims, deleteClaim, reviewClaim, getClaim } from '../services/claimService'
 import { useAuth } from '../context/AuthContext'
 
 export default function MyClaimsPage() {
@@ -7,6 +7,7 @@ export default function MyClaimsPage() {
   const [claims, setClaims] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [details, setDetails] = useState(null)
   const showError = (err) => setError(err.response?.data?.message || err.message)
 
   useEffect(() => {
@@ -15,6 +16,14 @@ export default function MyClaimsPage() {
       .catch(showError)
       .finally(() => setLoading(false))
   }, [])
+
+  const viewDetails = async (id) => {
+    try {
+      setDetails(await getClaim(id))
+    } catch (err) {
+      showError(err)
+    }
+  }
 
   const withdraw = async (id) => {
     if (!window.confirm('Withdraw this claim?')) return
@@ -47,6 +56,12 @@ export default function MyClaimsPage() {
           <h2 className="font-bold">{c.item?.title || 'Item removed'}</h2>
           <p>{c.message}</p>
           <p className="text-sm text-gray-600">Status: {c.status}</p>
+          <button onClick={() => viewDetails(c._id)} className="text-sm text-blue-600">View details</button>
+          {details?._id === c._id && (
+            <p className="text-sm">
+              {details.item?.location} · {details.item?.description} · Proof: {details.proof || 'none'}
+            </p>
+          )}
           {user.role === 'admin' && <p className="text-sm">By {c.claimant?.name} ({c.claimant?.email}) · {c.proof}</p>}
           {user.role === 'admin' && c.status === 'pending' && (
             <div className="mt-2 flex gap-4">

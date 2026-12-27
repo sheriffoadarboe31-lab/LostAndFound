@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getStats, getCategories, saveCategory, deleteCategory } from '../services/itemService'
+import { getStats, getCategories, saveCategory, deleteCategory, getCategory } from '../services/itemService'
 
 export default function AdminPage() {
   const [stats, setStats] = useState({})
@@ -17,6 +17,16 @@ export default function AdminPage() {
     getStats().then((d) => setStats(d.stats || d.data || d)).catch(showError)
     loadCategories()
   }, [])
+
+  const startEdit = async (id) => {
+    try {
+      const category = await getCategory(id)
+      setName(category.name)
+      setEditId(id)
+    } catch (err) {
+      showError(err)
+    }
+  }
 
   const run = async (action) => {
     setError('')
@@ -55,7 +65,7 @@ export default function AdminPage() {
       {Array.isArray(categories) && categories.map((c) => (
         <div key={c._id} className="flex gap-3 rounded border p-2">
           <span className="mr-auto">{c.name}</span>
-          <button onClick={() => { setName(c.name); setEditId(c._id) }} className="text-blue-600">Edit</button>
+          <button onClick={() => startEdit(c._id)} className="text-blue-600">Edit</button>
           <button onClick={() => window.confirm('Delete?') && run(() => deleteCategory(c._id))} className="text-red-600">Delete</button>
         </div>
       ))}
