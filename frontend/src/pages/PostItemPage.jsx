@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { createItem, updateItem, getItem, getCategories } from '../services/itemService'
 
+
 const empty = { title: '', description: '', type: 'found', category: '', location: '', date: '', imageUrl: '' }
 
 export default function PostItemPage() {
@@ -11,6 +12,7 @@ export default function PostItemPage() {
   const [saving, setSaving] = useState(false)
   const navigate = useNavigate()
   const { id } = useParams()
+  const [uploading, setUploading] = useState(false)
 
   useEffect(() => {
     if (!id) return
@@ -36,6 +38,25 @@ export default function PostItemPage() {
     onChange: (e) => setForm({ ...form, [name]: e.target.value }),
     className: 'w-full rounded border p-2',
   })
+  const upload = async (e) => {
+  const file = e.target.files[0]
+  if (!file) return
+  setUploading(true)
+  setError('')
+  try {
+    const body = new FormData()
+    body.append('file', file)
+    body.append('upload_preset', 'lostandfound')
+    const res = await fetch('https://api.cloudinary.com/v1_1/syvntzwu/image/upload', { method: 'POST', body })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error?.message || 'Upload failed')
+    setForm((f) => ({ ...f, imageUrl: data.secure_url }))
+  } catch (err) {
+    setError(err.message)
+  } finally {
+    setUploading(false)
+  }
+}
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -72,7 +93,10 @@ export default function PostItemPage() {
       <input {...bind('location')} placeholder="Location" required />
       <input {...bind('date')} type="date" />
       <input {...bind('imageUrl')} type="url" placeholder="Photo link (optional)" />
-      <button disabled={saving} className="w-full rounded bg-blue-600 p-2 text-white disabled:opacity-50">
+      <input type="file" accept="image/*" onChange={upload} />
+{uploading && <p>Uploading photo...</p>}
+{form.imageUrl && <img src={form.imageUrl} alt="Preview" className="h-32 rounded" />}
+      <button disabled={saving || uploading} className="w-full rounded bg-blue-600 p-2 text-white disabled:opacity-50">
         {saving ? 'Saving...' : 'Save item'}
       </button>
     </form>
