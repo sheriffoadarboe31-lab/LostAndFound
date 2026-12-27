@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getItems, getCategories } from '../services/itemService'
 
 export default function ItemsPage() {
@@ -59,14 +60,14 @@ export default function ItemsPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {!loading && Array.isArray(items) && items.map((item) => (
-          <article key={item._id} className="rounded border p-4 shadow-sm">
+          <Link to={`/items/${item._id}`} key={item._id} className="rounded border p-4 shadow-sm hover:bg-gray-50">
             {item.imageUrl && (
               <img src={item.imageUrl} alt={item.title} className="mb-2 h-40 w-full rounded object-cover" />
             )}
             <h2 className="font-bold">{item.title}</h2>
             <p className="text-sm text-gray-600">{item.type} · {item.location}</p>
             <p className="text-sm">{item.status}</p>
-          </article>
+          </Link>
         ))}
       </div>
 
